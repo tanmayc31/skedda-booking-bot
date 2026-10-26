@@ -359,27 +359,24 @@ def book_room():
                         inp.fill(NU_NUID)
                         filled["nuid"] = True
 
-            # Degree
-            degree_opened = False
-            for label in ["Graduate or Undergraduate", "Graduate", "Undergraduate", "Select"]:
-                try:
-                    dd = modal.locator(".dropdown-toggle").filter(has_text=label).first
-                    if dd.is_visible(timeout=1000):
-                        dd.click()
-                        degree_opened = True
-                        break
-                except Exception:
-                    continue
-            if not degree_opened:
+            # Degree (required). Its toggle is blank until answered. Don't search
+            # for "Select": that also matches the Telephone "Select country code"
+            # toggle, which left the degree empty and failed every booking.
+            toggle_texts = [t.strip() for t in modal.locator(".dropdown-toggle").all_inner_texts()]
+            if NU_DEGREE not in toggle_texts:
+                degree_set = False
                 for dd in modal.locator(".dropdown-toggle").all():
-                    if dd.inner_text().strip() in ("", "Select...", "Select"):
+                    if dd.inner_text().strip() == "":
                         dd.click()
-                        degree_opened = True
+                        page.wait_for_timeout(500)
+                        degree_set = js_click_dropdown_item(page, NU_DEGREE)
+                        page.wait_for_timeout(400)
                         break
-            if degree_opened:
-                page.wait_for_timeout(500)
-                js_click_dropdown_item(page, NU_DEGREE)
-                page.wait_for_timeout(400)
+                if not degree_set:
+                    log.error(f"Could not set degree to '{NU_DEGREE}' (toggles: {toggle_texts})")
+                    take_debug_screenshot(page, "degree_failed.png")
+                    context.close()
+                    return False
 
             # Guests
             try:
