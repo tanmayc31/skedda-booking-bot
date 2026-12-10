@@ -2,7 +2,7 @@
 __pycache__/
 *.pyc
 .DS_Store
-session_data/
+session_data*/
 debug_*.py
 cancel_debug.html
 *.png
