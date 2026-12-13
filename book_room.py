@@ -247,7 +247,10 @@ def book_room():
             plus_btn.scroll_into_view_if_needed()
             page.wait_for_timeout(500)
             plus_btn.click()
-            page.wait_for_selector("text=New booking", timeout=10000)
+            # Wait for the open modal itself. "text=New booking" now first matches
+            # a hidden span ("You're a registered user…"), so it timed out even
+            # though the form was open.
+            page.locator(".modal.show").first.wait_for(state="visible", timeout=10000)
             page.wait_for_timeout(1000)
             log.info("Booking modal opened ✅")
         except PlaywrightTimeout:
